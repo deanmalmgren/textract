@@ -105,6 +105,14 @@ png     language   Specify `the language`_ for OCR-ing text with tesseract
 tiff    language   Specify `the language`_ for OCR-ing text with tesseract
 ======  =========  ===========================================================
 
+An option that the parser doesn't read, such as a misspelled one, raises a
+:class:`textract.exceptions.TextractWarning`. To treat it as an error::
+
+    import warnings
+    from textract.exceptions import TextractWarning
+
+    warnings.simplefilter('error', TextractWarning)
+
 As an example of using these additional options, you can extract text from a
 Norwegian PDF using Tesseract OCR like this::
 

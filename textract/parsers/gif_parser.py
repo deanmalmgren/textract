@@ -15,6 +15,8 @@ class Parser(ShellParser):
     from animated GIFs before processing with tesseract.
     """
 
+    options = frozenset({"language"})
+
     def extract(self, filename, **kwargs):
         # Open the GIF and check if it's animated
         with Image.open(filename) as img:

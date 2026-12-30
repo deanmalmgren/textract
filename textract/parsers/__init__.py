@@ -120,14 +120,7 @@ def _resolve_extension(source: Source) -> str:
     return EXTENSION_SYNONYMS.get(ext, ext)
 
 
-def _check_encodings(input_encoding, output_encoding, kwargs):
-    if "encoding" in kwargs:
-        warnings.warn(
-            "`encoding` is not an argument of textract and is ignored; "
-            "use `output_encoding` or `input_encoding`",
-            UserWarning,
-            stacklevel=4,
-        )
+def _check_encodings(input_encoding, output_encoding):
     # fail before extraction, which can be slow, and ahead of a bare LookupError
     for argument, encoding in (
         ("input_encoding", input_encoding),
@@ -140,9 +133,32 @@ def _check_encodings(input_encoding, output_encoding, kwargs):
                 raise exceptions.UnknownEncoding(argument, encoding) from err
 
 
+def _warn_ignored(parser, ext, input_encoding, kwargs):
+    method = kwargs.get("method") or ""
+    accepted = parser.accepted_options(method)
+    ignored = [
+        name
+        for name, value in kwargs.items()
+        if name not in accepted and not (name == "method" and not value)
+    ]
+    if input_encoding and not parser.reads_input_encoding(method):
+        ignored.append("input_encoding")
+    for name in ignored:
+        hint = (
+            "use `output_encoding` or `input_encoding`"
+            if name == "encoding"
+            else f"options read here: {', '.join(sorted(accepted)) or 'none'}"
+        )
+        warnings.warn(
+            f"{name} is ignored for {ext} files; {hint}",
+            exceptions.TextractWarning,
+            stacklevel=4,
+        )
+
+
 def _process_source(source, input_encoding, output_encoding, **kwargs):
     ext = _resolve_extension(source)
-    _check_encodings(input_encoding, output_encoding, kwargs)
+    _check_encodings(input_encoding, output_encoding)
 
     # to avoid conflicts with packages that are installed globally
     # (e.g. python's json module), all extension parser modules have
@@ -163,6 +179,7 @@ def _process_source(source, input_encoding, output_encoding, **kwargs):
 
     # do the extraction
     parser = filetype_module.Parser()
+    _warn_ignored(parser, ext, input_encoding, kwargs)
     try:
         return parser.process_source(source, input_encoding, output_encoding, **kwargs)
     except (exceptions.ShellError, exceptions.InvalidInputEncoding) as err:

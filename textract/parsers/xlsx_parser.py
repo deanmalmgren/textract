@@ -6,6 +6,8 @@ from .utils import BaseParser
 class Parser(BaseParser):
     """Extract text from Excel files (.xlsx)."""
 
+    uses_input_encoding = False
+
     def extract(self, filename, **kwargs):
         workbook = openpyxl.load_workbook(filename, data_only=True)
         output = "\n"
