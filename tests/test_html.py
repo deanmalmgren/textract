@@ -52,3 +52,20 @@ class HtmlTestCase(base.BaseParserTestCase, unittest.TestCase):
         """A valid-but-wrong input_encoding must raise a friendly error
         instead of leaking a raw UnicodeDecodeError."""
         self.assert_invalid_input_encoding_raises("cyrillic_cp1251", "ascii")
+
+    def test_text_directly_in_body(self):
+        for html, expected in (
+            ("<body>hello</body>", ["hello"]),
+            ("<body>lead<p>para</p>tail</body>", ["lead", "para", "tail"]),
+            ("<body>some <b>bold</b> text</body>", ["some bold text"]),
+            ("<body>one<br>two</body>", ["one two"]),
+            ("<body><a href='/'>link</a><p>para</p></body>", ["link", "para"]),
+            (
+                "<body>a<!-- comment --><script>var x;</script>"
+                "<style>p {}</style><p>b</p></body>",
+                ["a", "b"],
+            ),
+        ):
+            with self.subTest(html=html):
+                text = html_parser.Parser().extract_from_text(html)
+                assert [line for line in text.splitlines() if line] == expected
