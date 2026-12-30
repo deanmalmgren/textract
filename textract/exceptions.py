@@ -171,7 +171,9 @@ class ShellTimeoutError(CommandLineError):
     def __str__(self):
         return self.render(
             "The command `%(command)s` was stopped because extracting text took\n"
-            "longer than the specified timeout."
+            "longer than the timeout. If the document is expected to take this long,\n"
+            "pass a higher timeout in seconds, e.g. process(filename, timeout=3600)\n"
+            "or `textract --option timeout=3600`."
         )
 
 

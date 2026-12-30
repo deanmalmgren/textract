@@ -5,13 +5,14 @@ import sys
 import time
 import unittest
 from pathlib import Path
+from typing import Any
 
 import openpyxl
 import pytest
 
 from textract.exceptions import ShellTimeoutError
-from textract.parsers import html_parser, xlsx_parser
-from textract.parsers.utils import ShellParser
+from textract.parsers import html_parser, pdf_parser, xlsx_parser
+from textract.parsers.utils import DEFAULT_TIMEOUT, ShellParser
 
 
 def _html_lines(html):
@@ -61,17 +62,39 @@ def test_html_table_padding_is_limited():
 
 
 class ShellTimeoutTestCase(unittest.TestCase):
-    def _process(self, script, **kwargs):
+    def _parser(self, script):
         class Parser(ShellParser):
             def extract(self, filename, **kwargs):
                 assert "timeout" not in kwargs
                 return self.run([sys.executable, "-c", script])[0]
 
-        parser = Parser()
-        return parser.process(__file__, None, **kwargs)
+        return Parser()
 
-    def test_no_limit_by_default(self):
-        assert self._process("print('done')").strip() == b"done"
+    def _process(self, script, **kwargs):
+        return self._parser(script).process(__file__, None, **kwargs)
+
+    def test_default_and_no_limit(self):
+        cases: list[tuple[dict[str, Any], bool]] = [
+            ({}, True),
+            ({"timeout": None}, False),
+            ({"timeout": "inf"}, False),
+        ]
+        for kwargs, limited in cases:
+            with self.subTest(**kwargs):
+                parser = self._parser("print('done')")
+                start = time.monotonic()
+                assert parser.process(__file__, None, **kwargs).strip() == b"done"
+                assert (parser.deadline is not None) == limited
+                if parser.deadline is not None:
+                    elapsed = time.monotonic() - start
+                    limit = parser.deadline - start
+                    assert DEFAULT_TIMEOUT <= limit <= DEFAULT_TIMEOUT + elapsed
+
+    def test_pdf_has_the_same_default(self):
+        parser = pdf_parser.Parser()
+        parser.extract = lambda *args, **kwargs: b""
+        parser.process(__file__, None)
+        assert parser.deadline is not None
 
     def test_fast_enough(self):
         assert self._process("print('done')", timeout="60").strip() == b"done"

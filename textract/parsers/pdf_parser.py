@@ -8,7 +8,7 @@ from pdfminer.high_level import extract_text
 from textract.exceptions import ShellError, UnknownMethod
 
 from .image import Parser as TesseractParser
-from .utils import ShellParser
+from .utils import DEFAULT_TIMEOUT, ShellParser
 
 PDFTOTEXT_ENC = "UTF-8"
 
@@ -19,7 +19,12 @@ class Parser(ShellParser):
     """
 
     def process_source(
-        self, source, input_encoding, output_encoding="utf8", timeout=None, **kwargs
+        self,
+        source,
+        input_encoding,
+        output_encoding="utf8",
+        timeout=DEFAULT_TIMEOUT,
+        **kwargs,
     ):
         method = kwargs.get("method", "")
         if input_encoding is not None and method in {"", "pdftotext"}:
