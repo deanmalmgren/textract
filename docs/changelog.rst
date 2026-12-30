@@ -10,6 +10,10 @@ NEXT RELEASE
 
 .. THANKS FOR CONTRIBUTING; ADD YOUR UNRELEASED CHANGES HERE!
 
+* Fix shell completion of the filename argument raising ``TypeError``
+  (`#624`_ by `@q-quentin`_)
+* Update locked dependencies and pin all GitHub Actions to commit SHAs
+
 2.1.0
 -------------------
 
@@ -317,6 +321,7 @@ NEXT RELEASE
 .. list of contributors that are linked to above. putting links here
 .. to make the text above relatively clean
 
+.. _@q-quentin: https://github.com/q-quentin
 .. _@akoumjian: https://github.com/akoumjian
 .. _@anthonygarvan: https://github.com/anthonygarvan
 .. _@anderser: https://github.com/anderser
@@ -351,6 +356,7 @@ NEXT RELEASE
 .. list of issues that have been resolved. putting links here to make
 .. the text above relatively clean
 
+.. _#624: https://github.com/deanmalmgren/textract/pull/624
 .. _#2: https://github.com/deanmalmgren/textract/issues/2
 .. _#3: https://github.com/deanmalmgren/textract/issues/3
 .. _#4: https://github.com/deanmalmgren/textract/issues/4

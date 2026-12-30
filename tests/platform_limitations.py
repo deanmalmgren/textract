@@ -44,6 +44,12 @@ PLATFORM_LIMITATIONS: tuple[PlatformLimitation, ...] = (
         tests="tests/test_pdf.py::PdfTestCase::test_method_python/test_method_cli",
     ),
     PlatformLimitation(
+        format="Images and PDF (Homebrew tesseract)",
+        platform="macOS",
+        reason="Homebrew tesseract OCR output varies by version and differs from the fixtures",
+        tests="tests/test_png.py, tests/test_tiff.py, tests/test_pdf.py (tesseract)",
+    ),
+    PlatformLimitation(
         format="PostScript (.ps)",
         platform="Windows",
         reason="PS text layout may differ between gswin64c txtwrite and ps2ascii",

@@ -1,9 +1,11 @@
+FROM ghcr.io/astral-sh/uv:0.12.3 AS uv
+
 # Pinned to 3.13, not the latest Python: pocketsphinx has no prebuilt wheel
 # for 3.14 on Linux yet, and building it from source needs a C toolchain.
 FROM python:3.13-slim-trixie AS builder
 
 # Install the base Python dependencies
-COPY --from=ghcr.io/astral-sh/uv:0.12.3 /uv /uvx /usr/local/bin/
+COPY --from=uv /uv /uvx /usr/local/bin/
 ENV UV_PYTHON_DOWNLOADS=0
 WORKDIR /app
 COPY pyproject.toml uv.lock README.rst ./
