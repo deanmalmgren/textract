@@ -94,6 +94,20 @@ class UnknownMethod(CommandLineError):
         )
 
 
+class TranscriptionError(CommandLineError):
+    """Raised when the speech recognition service can't be reached or refuses."""
+
+    def __init__(self, reason: str) -> None:
+        """Initialize with the service's failure reason."""
+        self.reason = reason
+
+    def __str__(self):
+        return self.render(
+            "Speech recognition failed: %(reason)s\n"
+            'To transcribe offline, use method="sphinx" (--method sphinx).'
+        )
+
+
 class LibreOfficeNotFound(CommandLineError):
     """Raised when a ``.doc`` file needs LibreOffice but it can't be found."""
 

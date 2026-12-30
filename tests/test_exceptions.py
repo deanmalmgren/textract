@@ -5,8 +5,10 @@ import uuid
 from pathlib import Path
 
 import pytest
+import speech_recognition as sr
 
 import textract
+from textract.cli import get_parser
 from textract.exceptions import (
     ExtensionNotSupported,
     MissingFileError,
@@ -62,6 +64,25 @@ class ExceptionTestCase(base.GenericUtilities, unittest.TestCase):
 
         with pytest.raises(MissingFileError):
             textract.process(filename)
+
+    def test_audio_service_failure(self):
+        """A failed speech API request must not look like silent audio."""
+        filename = str(Path(__file__).parent / "wav" / "raw_text.wav")
+
+        def fail(*args, **kwargs):
+            raise sr.RequestError("offline")
+
+        with pytest.MonkeyPatch.context() as monkeypatch:
+            monkeypatch.setattr(sr.Recognizer, "recognize_google", fail)
+            with pytest.raises(exceptions.TranscriptionError, match="offline"):
+                textract.process(filename)
+
+    def test_option_values(self):
+        """--option splits on the first "=" and rejects a bare word."""
+        parser = get_parser()
+        assert parser.parse_args(["f", "-O", "a=b=c"]).a == "b=c"
+        with pytest.raises(SystemExit):
+            parser.parse_args(["f", "-O", "a"])
 
     def test_shell_parser_run(self):
         """Get a useful error message when a dependency is missing."""
