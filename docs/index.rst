@@ -63,6 +63,7 @@ file types by either mentioning them on the `issue tracker
 * ``.html`` and ``.htm`` via `beautifulsoup4`_
 
 * ``.mp3`` via `sox`_, `SpeechRecognition`_, and `pocketsphinx`_
+  (needs ``textract[audio]``, see :ref:`optional-extras`)
 
 * ``.msg`` via `msg-extractor`_
 
@@ -71,6 +72,7 @@ file types by either mentioning them on the `issue tracker
 * ``.ods`` via `odfpy <https://pypi.python.org/pypi/odfpy>`_
 
 * ``.ogg`` via `sox`_, `SpeechRecognition`_, and `pocketsphinx`_
+  (needs ``textract[audio]``, see :ref:`optional-extras`)
 
 * ``.pdf`` via `pdftotext`_ (default) or `pdfminer.six`_
 
@@ -87,6 +89,7 @@ file types by either mentioning them on the `issue tracker
 * ``.txt`` via python builtins
 
 * ``.wav`` via `SpeechRecognition`_ and `pocketsphinx`_
+  (needs ``textract[audio]``, see :ref:`optional-extras`)
 
 * ``.xlsx`` via `xlrd <https://pypi.python.org/pypi/xlrd>`_
 

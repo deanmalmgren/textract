@@ -7,7 +7,8 @@ One of the main goals of textract is to make it as easy as possible to
 start using textract (meaning that installation should be as quick and
 painless as possible). This package is built on top of several python
 packages and other source libraries. Python packages are installed
-automatically when using ``pip`` or ``uv``. The source libraries are a
+automatically when using ``pip`` or ``uv``, except for the ones that are only
+needed for audio (see :ref:`optional-extras`). The source libraries are a
 separate matter though and largely depend on your operating system.
 
 Modern Python tooling options:
@@ -19,6 +20,23 @@ Modern Python tooling options:
 
     # Install as tool
     uv tool install textract
+
+.. _optional-extras:
+
+Optional extras
+---------------
+
+Extracting text from audio files (``.wav``, ``.mp3`` and ``.ogg``) needs
+`SpeechRecognition <https://pypi.org/project/SpeechRecognition/>`_, which isn't
+installed by default because it would double the download size:
+
+.. code-block:: bash
+
+    # transcribe with Google's web API (the default method)
+    pip install "textract[audio]"
+
+    # also transcribe offline with --method sphinx; includes textract[audio]
+    pip install "textract[pocketsphinx]"
 
 Ubuntu / Debian
 ---------------

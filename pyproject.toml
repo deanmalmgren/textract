@@ -13,7 +13,6 @@ requires-python = ">=3.11"
 version = "2.1.0"
 dependencies = [
     "Pillow>=13.0.0",
-    "SpeechRecognition>=3.8.1",
     "argcomplete>=3.6.3",
     "beautifulsoup4>=4.8.0",
     "lxml>=6.1.0",
@@ -28,12 +27,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+audio = ["SpeechRecognition>=3.8.1"]
 docs = [
     "sphinx>=7.0",
     "sphinx-argparse>=0.4",
     "sphinx-rtd-theme>=2.0",
 ]
-pocketsphinx = ["pocketsphinx>=0.1.15"]
+pocketsphinx = ["pocketsphinx>=0.1.15", "textract[audio]"]
 
 [project.scripts]
 textract = "textract.bin.textract:main"
