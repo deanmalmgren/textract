@@ -81,6 +81,13 @@ class Parser(DecodedParser):
             text = text.strip()
         return text
 
+    def _parse_colspan(self, td) -> int:
+        """Like browsers, treats a missing or invalid colspan as 1."""
+        try:
+            return int(td.get("colspan", 1))
+        except ValueError:
+            return 1
+
     def _parse_tables(self, soup):
         """Returns array containing basic informations about tables for ASCII
         replacement (look: _replace_tables()).
@@ -106,7 +113,7 @@ class Parser(DecodedParser):
                             tr_dict.append(
                                 {
                                     "text": td_text,
-                                    "colspan": int(td.get("colspan", 1)),
+                                    "colspan": self._parse_colspan(td),
                                 }
                             )
                         t_dict["trs"].append(tr_dict)
@@ -131,11 +138,10 @@ class Parser(DecodedParser):
                 for i, td in enumerate(tr):
                     text = td["text"]
                     col_width = t["col_width"][i] + v_sep_len
-                    if td["colspan"] > 1:
-                        for j in range(td["colspan"] - 1):
-                            j = j + 1
-                            if (i + j) < len(t["col_width"]):
-                                col_width += t["col_width"][i + j] + v_sep_len
+                    # a cell can't span past the last column
+                    span_end = min(i + td["colspan"], len(t["col_width"]))
+                    for j in range(i + 1, span_end):
+                        col_width += t["col_width"][j] + v_sep_len
                     html += ("%" + str(col_width) + "s") % (text + v_separator)
                 html += "\n"
             html += head_foot

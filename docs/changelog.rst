@@ -10,6 +10,11 @@ NEXT RELEASE
 
 .. THANKS FOR CONTRIBUTING; ADD YOUR UNRELEASED CHANGES HERE!
 
+* Limit ``colspan`` in ``.html`` tables to the width of the table, and treat an
+  invalid ``colspan`` as 1 instead of raising ``ValueError``
+* Limit repeated spaces in ``.odt`` files to 65,535 per run, like LibreOffice,
+  and to 1,000,000 per document
+
 2.1.0
 -------------------
 

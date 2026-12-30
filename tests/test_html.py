@@ -3,6 +3,8 @@
 import unittest
 from pathlib import Path
 
+from textract.parsers import html_parser
+
 from . import base
 
 
@@ -20,6 +22,26 @@ class HtmlTestCase(base.BaseParserTestCase, unittest.TestCase):
         """Make sure tables in html look pretty through cli."""
         d = Path(self.get_extension_directory())
         self.compare_cli_output(str(d / "tables.html"))
+
+    def _extract(self, html):
+        return html_parser.Parser().extract_from_text(html)
+
+    def test_colspan_is_limited_to_table_width(self):
+        """A colspan past the last column is the same as one reaching it."""
+        table = (
+            "<table><tr><td colspan='{}'>wide</td></tr>"
+            "<tr><td>one</td><td>two</td></tr></table>"
+        )
+        expected = self._extract(table.format(2))
+        for colspan in ("3", "1000", "9" * 4000):
+            assert self._extract(table.format(colspan)) == expected
+
+    def test_invalid_colspan(self):
+        """An invalid colspan is ignored instead of failing the document."""
+        table = "<table><tr><td colspan='{}'>a</td><td>b</td></tr></table>"
+        expected = self._extract(table.format(1))
+        for colspan in ("", "abc", "100%", "0", "-1", "9" * 5000):
+            assert self._extract(table.format(colspan)) == expected
 
     def test_explicit_input_encoding(self):
         """Regression test for #353: an html file encoded as cp1251 must
