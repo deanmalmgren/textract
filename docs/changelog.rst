@@ -23,6 +23,11 @@ NEXT RELEASE
   ``&`` escaped in table cells
 * Extract nested ``.odt`` paragraphs once instead of once per level
 
+.. TODO before release: move the entry below to the 3.0 section
+
+* **Stop external programs after 10 minutes per document by default.** Pass
+  ``timeout`` to change the limit, or ``timeout=None`` to turn it off
+
 2.1.0
 -------------------
 

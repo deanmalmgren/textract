@@ -7,6 +7,7 @@ from __future__ import annotations
 import contextlib
 import errno
 import io
+import math
 import os
 import signal
 import subprocess
@@ -205,23 +206,35 @@ class PathParser(BaseParser):
     """
 
 
+# How many seconds external programs may run in total for one document, unless
+# the ``timeout`` option says otherwise
+DEFAULT_TIMEOUT = 600
+
+
 class ShellParser(PathParser):
     """The :class:`.ShellParser` extends the :class:`.PathParser` to make
     it easy to run external programs from the command line with
     `Fabric <http://www.fabfile.org/>`_-like behavior.
 
-    Pass ``timeout`` to limit the total number of seconds that the external
-    programs may run for one document. There is no limit by default.
+    Pass ``timeout`` to change the total number of seconds that the external
+    programs may run for one document, which is :data:`DEFAULT_TIMEOUT` by
+    default. ``None`` or infinity means that there is no limit.
     """
 
     # when to stop external programs, in terms of time.monotonic()
     deadline: float | None = None
 
     def process_source(
-        self, source, input_encoding, output_encoding="utf8", timeout=None, **kwargs
+        self,
+        source,
+        input_encoding,
+        output_encoding="utf8",
+        timeout=DEFAULT_TIMEOUT,
+        **kwargs,
     ):
-        if timeout is not None:
-            self.deadline = time.monotonic() + float(timeout)
+        # the command line passes a string
+        timeout = math.inf if timeout is None else float(timeout)
+        self.deadline = None if timeout == math.inf else time.monotonic() + timeout
         return super().process_source(source, input_encoding, output_encoding, **kwargs)
 
     def run(self, args):
