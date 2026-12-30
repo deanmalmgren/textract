@@ -27,13 +27,22 @@ class Parser(BaseParser):
         """Converts the document to a string."""
         self._spaces_left = _MAX_EXPANDED_SPACES
         buff = ""
-        for child in self.content.iter():
-            if child.tag in {self.qn("text:p"), self.qn("text:h")}:
-                buff += self.text_to_string(child) + "\n"
+        # text_to_string() includes paragraphs inside a paragraph, for example
+        # in a text frame, so don't look for more of them there
+        elements = [self.content]
+        while elements:
+            element = elements.pop()
+            if self.is_paragraph(element):
+                buff += self.text_to_string(element) + "\n"
+            else:
+                elements.extend(reversed(element))
         # remove last newline char
         if buff:
             buff = buff[:-1]
         return buff
+
+    def is_paragraph(self, element):
+        return element.tag in {self.qn("text:p"), self.qn("text:h")}
 
     def text_to_string(self, element):
         buff = ""
@@ -48,6 +57,10 @@ class Parser(BaseParser):
                 buff += self.expand_spaces(child)
                 if child.tail is not None:
                     buff += child.tail
+            elif self.is_paragraph(child):
+                tail = child.tail or ""
+                text = self.text_to_string(child).removesuffix(tail)
+                buff += "\n" + text + "\n" + tail
             else:
                 buff += self.text_to_string(child)
         if element.tail is not None:

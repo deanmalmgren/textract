@@ -161,6 +161,20 @@ class ShellError(CommandLineError):
         return self.failed_message()
 
 
+class ShellTimeoutError(CommandLineError):
+    """Raised when external programs take longer than the ``timeout`` option."""
+
+    def __init__(self, command: str) -> None:
+        """Initialize with the command that was stopped."""
+        self.command = command
+
+    def __str__(self):
+        return self.render(
+            "The command `%(command)s` was stopped because extracting text took\n"
+            "longer than the specified timeout."
+        )
+
+
 class InvalidInputEncoding(CommandLineError):
     """Raised when ``input_encoding`` is a valid codec name but can't
     decode the file's bytes (i.e. the wrong codec was specified).
