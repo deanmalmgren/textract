@@ -17,6 +17,9 @@ NEXT RELEASE
   security releases of dependencies such as Pillow need it
 * Raise the minimum versions of ``Pillow`` (13.0.0), ``lxml`` (6.1.0) and
   ``pdfminer.six`` (20251230) to exclude releases with known vulnerabilities
+* Add the ``audio`` extra. ``SpeechRecognition`` is still installed by default,
+  but **from 3.0 extracting text from** ``.wav``, ``.mp3`` **and** ``.ogg``
+  **files will need** ``pip install "textract[audio]"`` (`#451`_)
 
 2.1.0
 -------------------
@@ -445,3 +448,4 @@ NEXT RELEASE
 .. _#588: https://github.com/deanmalmgren/textract/pull/588
 .. _#596: https://github.com/deanmalmgren/textract/pull/596
 .. _#600: https://github.com/deanmalmgren/textract/pull/600
+.. _#451: https://github.com/deanmalmgren/textract/issues/451

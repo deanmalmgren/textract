@@ -1951,6 +1951,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+audio = [
+    { name = "speechrecognition" },
+]
 docs = [
     { name = "sphinx", version = "9.0.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*'" },
@@ -1960,6 +1963,7 @@ docs = [
 ]
 pocketsphinx = [
     { name = "pocketsphinx" },
+    { name = "speechrecognition" },
 ]
 
 [package.dev-dependencies]
@@ -1995,12 +1999,14 @@ requires-dist = [
     { name = "pocketsphinx", marker = "extra == 'pocketsphinx'", specifier = ">=0.1.15" },
     { name = "python-pptx", specifier = ">=0.6.18" },
     { name = "speechrecognition", specifier = ">=3.8.1" },
+    { name = "speechrecognition", marker = "extra == 'audio'", specifier = ">=3.8.1" },
     { name = "sphinx", marker = "extra == 'docs'", specifier = ">=7.0" },
     { name = "sphinx-argparse", marker = "extra == 'docs'", specifier = ">=0.4" },
     { name = "sphinx-rtd-theme", marker = "extra == 'docs'", specifier = ">=2.0" },
+    { name = "textract", extras = ["audio"], marker = "extra == 'pocketsphinx'" },
     { name = "xlrd", specifier = ">=2.0.0" },
 ]
-provides-extras = ["docs", "pocketsphinx"]
+provides-extras = ["audio", "docs", "pocketsphinx"]
 
 [package.metadata.requires-dev]
 dev = [

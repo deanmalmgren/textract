@@ -20,6 +20,27 @@ Modern Python tooling options:
     # Install as tool
     uv tool install textract
 
+.. _optional-extras:
+
+Optional extras
+---------------
+
+Extracting text from audio files (``.wav``, ``.mp3`` and ``.ogg``) needs
+`SpeechRecognition <https://pypi.org/project/SpeechRecognition/>`_, which makes
+up about half of the download size of a default install. **From textract 3.0 it
+will no longer be installed by default.** If you extract text from audio, ask
+for it explicitly now and your install will keep working after upgrading:
+
+.. code-block:: bash
+
+    # transcribe with Google's web API (the default method)
+    pip install "textract[audio]"
+
+    # also transcribe offline with --method sphinx; includes textract[audio]
+    pip install "textract[pocketsphinx]"
+
+If you don't, you won't need to change anything.
+
 Ubuntu / Debian
 ---------------
 

@@ -28,12 +28,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# SpeechRecognition is also a core dependency for now. It will only be installed
+# by this extra from 3.0, see https://github.com/deanmalmgren/textract/issues/451
+audio = ["SpeechRecognition>=3.8.1"]
 docs = [
     "sphinx>=7.0",
     "sphinx-argparse>=0.4",
     "sphinx-rtd-theme>=2.0",
 ]
-pocketsphinx = ["pocketsphinx>=0.1.15"]
+pocketsphinx = ["pocketsphinx>=0.1.15", "textract[audio]"]
 
 [project.scripts]
 textract = "textract.bin.textract:main"
