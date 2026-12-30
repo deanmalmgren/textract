@@ -4,9 +4,16 @@ from pathlib import Path
 
 from .utils import BaseParser
 
+# Longest run of spaces a single <text:s> may stand for; same as LibreOffice
+_MAX_SPACE_RUN = 65_535
+# Most extra spaces to generate per document; later runs become single spaces
+_MAX_EXPANDED_SPACES = 1_000_000
+
 
 class Parser(BaseParser):
     """Extract text from open document files."""
+
+    _spaces_left = _MAX_EXPANDED_SPACES
 
     def extract(self, filename, **kwargs):
         # Inspiration from
@@ -18,6 +25,7 @@ class Parser(BaseParser):
 
     def to_string(self):
         """Converts the document to a string."""
+        self._spaces_left = _MAX_EXPANDED_SPACES
         buff = ""
         for child in self.content.iter():
             if child.tag in {self.qn("text:p"), self.qn("text:h")}:
@@ -37,9 +45,7 @@ class Parser(BaseParser):
                 if child.tail is not None:
                     buff += child.tail
             elif child.tag == self.qn("text:s"):
-                buff += " "
-                if child.get(self.qn("text:c")) is not None:
-                    buff += " " * (int(child.get(self.qn("text:c"))) - 1)
+                buff += self.expand_spaces(child)
                 if child.tail is not None:
                     buff += child.tail
             else:
@@ -47,6 +53,18 @@ class Parser(BaseParser):
         if element.tail is not None:
             buff += element.tail
         return buff
+
+    def expand_spaces(self, element):
+        """Convert a ``<text:s>`` element to the spaces it stands for."""
+        try:
+            count = int(element.get(self.qn("text:c"), 1))
+        except ValueError:
+            count = 1
+        extra = max(0, min(count, _MAX_SPACE_RUN) - 1)
+        if extra > self._spaces_left:
+            extra = 0
+        self._spaces_left -= extra
+        return " " * (1 + extra)
 
     def qn(self, namespace):
         """Connect tag prefix to longer namespace"""
