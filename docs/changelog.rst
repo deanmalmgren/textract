@@ -10,6 +10,13 @@ NEXT RELEASE
 
 .. THANKS FOR CONTRIBUTING; ADD YOUR UNRELEASED CHANGES HERE!
 
+* Always give external programs an absolute path, and make them open only the
+  file textract was given: file names are never expanded, playlists aren't
+  accepted as audio, and files with an image extension that aren't images raise
+  the new ``UnrecognizedImage`` error
+* Stop ``.rtf`` extraction from writing embedded pictures to the working
+  directory
+
 2.1.0
 -------------------
 

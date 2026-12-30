@@ -94,6 +94,19 @@ class UnknownMethod(CommandLineError):
         )
 
 
+class UnrecognizedImage(CommandLineError):
+    """Raised when a file with an image extension doesn't contain an image."""
+
+    def __init__(self, filename: str) -> None:
+        """Initialize with the path of the offending file."""
+        self.filename = filename
+
+    def __str__(self):
+        return self.render(
+            'The file "%(filename)s" is not in a recognized image format.'
+        )
+
+
 class LibreOfficeNotFound(CommandLineError):
     """Raised when a ``.doc`` file needs LibreOffice but it can't be found."""
 
