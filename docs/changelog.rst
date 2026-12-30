@@ -21,6 +21,15 @@ NEXT RELEASE
   but **from 3.0 extracting text from** ``.wav``, ``.mp3`` **and** ``.ogg``
   **files will need** ``pip install "textract[audio]"`` (`#451`_)
 
+.. TODO before release: move the entries below to the 3.0 section
+
+* **Stop installing** ``SpeechRecognition`` **by default. Extracting text from**
+  ``.wav``, ``.mp3`` **and** ``.ogg`` **files now needs** ``pip install
+  "textract[audio]"``, which halves the size of a default install (`#451`_)
+* Name the extra to install when ``SpeechRecognition`` or ``pocketsphinx`` is
+  missing. ``method="sphinx"`` without ``pocketsphinx`` now raises
+  ``MissingModuleError`` instead of ``UnknownMethod``
+
 2.1.0
 -------------------
 

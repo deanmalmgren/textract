@@ -1946,7 +1946,6 @@ dependencies = [
     { name = "pdfminer-six" },
     { name = "pillow" },
     { name = "python-pptx" },
-    { name = "speechrecognition" },
     { name = "xlrd" },
 ]
 
@@ -1998,7 +1997,6 @@ requires-dist = [
     { name = "pillow", specifier = ">=13.0.0" },
     { name = "pocketsphinx", marker = "extra == 'pocketsphinx'", specifier = ">=0.1.15" },
     { name = "python-pptx", specifier = ">=0.6.18" },
-    { name = "speechrecognition", specifier = ">=3.8.1" },
     { name = "speechrecognition", marker = "extra == 'audio'", specifier = ">=3.8.1" },
     { name = "sphinx", marker = "extra == 'docs'", specifier = ">=7.0" },
     { name = "sphinx-argparse", marker = "extra == 'docs'", specifier = ">=0.4" },
