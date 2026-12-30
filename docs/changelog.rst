@@ -13,6 +13,14 @@ NEXT RELEASE
 * Fix shell completion of the filename argument raising ``TypeError``
   (`#624`_ by `@q-quentin`_)
 * Update locked dependencies and pin all GitHub Actions to commit SHAs
+* **Drop support for Python 3.10, now requiring 3.11+**, because current
+  security releases of dependencies such as Pillow need it
+* Raise the minimum versions of ``Pillow`` (13.0.0), ``lxml`` (6.1.0) and
+  ``pdfminer.six`` (20251230) to exclude releases with known vulnerabilities
+* Require ``soupsieve`` 4.0.0 or later on Python 3.11.5+, and 2.10 before that,
+  to exclude releases with known vulnerabilities
+* If you freeze textract with cx_Freeze, add ``encodings`` to ``packages``,
+  because ``chardet`` 7.8 needs the CJK codecs at import
 
 2.1.0
 -------------------

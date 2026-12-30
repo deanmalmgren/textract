@@ -135,7 +135,7 @@ hosted RHEL runner), but ``scripts/test_redhat_family_install.sh`` in this
 repository probes it against real images with Docker. On Rocky Linux 8/9,
 AlmaLinux 9 and CentOS Stream 9, install the system packages plus a newer
 Python from AppStream/EPEL (the system ``python3`` is 3.9 on EL9 and 3.6 on
-EL8, both below textract's ``>=3.10`` floor), then build your virtualenv with
+EL8, both below textract's ``>=3.11`` floor), then build your virtualenv with
 that newer Python:
 
 .. code-block:: bash
