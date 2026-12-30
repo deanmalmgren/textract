@@ -2,6 +2,7 @@
 Route the request to the appropriate parser based on file type.
 """
 
+import codecs
 import glob
 import importlib.util
 import re
@@ -119,8 +120,29 @@ def _resolve_extension(source: Source) -> str:
     return EXTENSION_SYNONYMS.get(ext, ext)
 
 
+def _check_encodings(input_encoding, output_encoding, kwargs):
+    if "encoding" in kwargs:
+        warnings.warn(
+            "`encoding` is not an argument of textract and is ignored; "
+            "use `output_encoding` or `input_encoding`",
+            UserWarning,
+            stacklevel=4,
+        )
+    # fail before extraction, which can be slow, and ahead of a bare LookupError
+    for argument, encoding in (
+        ("input_encoding", input_encoding),
+        ("output_encoding", output_encoding),
+    ):
+        if encoding:
+            try:
+                codecs.lookup(encoding)
+            except LookupError as err:
+                raise exceptions.UnknownEncoding(argument, encoding) from err
+
+
 def _process_source(source, input_encoding, output_encoding, **kwargs):
     ext = _resolve_extension(source)
+    _check_encodings(input_encoding, output_encoding, kwargs)
 
     # to avoid conflicts with packages that are installed globally
     # (e.g. python's json module), all extension parser modules have

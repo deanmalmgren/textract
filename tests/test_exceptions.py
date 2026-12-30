@@ -63,6 +63,19 @@ class ExceptionTestCase(base.GenericUtilities, unittest.TestCase):
         with pytest.raises(MissingFileError):
             textract.process(filename)
 
+    def test_unknown_encoding(self):
+        """Unknown codec names raise instead of a bare LookupError."""
+        filename = str(Path(__file__).parent / "txt" / "raw_text.txt")
+        for argument in ("input_encoding", "output_encoding"):
+            with self.subTest(argument), pytest.raises(exceptions.UnknownEncoding):
+                textract.process(filename, **{argument: "nonexistent"})
+
+    def test_encoding_argument_warns(self):
+        """``encoding`` is silently accepted by parsers, so say it's ignored (#519)."""
+        filename = str(Path(__file__).parent / "txt" / "raw_text.txt")
+        with pytest.warns(UserWarning, match="use `output_encoding`"):
+            textract.process(filename, encoding="ascii")
+
     def test_shell_parser_run(self):
         """Get a useful error message when a dependency is missing."""
         parser = utils.ShellParser()

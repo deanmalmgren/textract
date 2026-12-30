@@ -13,6 +13,9 @@ NEXT RELEASE
 * Bring the list of supported file formats up to date and link to it from the
   README, and fix the name of the ``output_encoding`` argument in the
   documentation (`#519`_, `#626`_)
+* Warn that the ``encoding`` argument is ignored, and raise ``UnknownEncoding``
+  (a ``LookupError``) for an unknown ``input_encoding`` or ``output_encoding``
+  (`#519`_)
 
 2.1.0
 -------------------
