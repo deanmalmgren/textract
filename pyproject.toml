@@ -16,6 +16,9 @@ dependencies = [
     "SpeechRecognition>=3.8.1",
     "argcomplete>=3.6.3",
     "beautifulsoup4>=4.8.0",
+    # CVE floors for beautifulsoup4's dependency; soupsieve 4 needs Python 3.11.5+
+    "soupsieve>=2.10",
+    "soupsieve>=4.0.0; python_full_version >= '3.11.5'",
     "lxml>=6.1.0",
     "chardet>=5.2.0",
     "docx2txt>=0.8",
