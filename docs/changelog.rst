@@ -20,6 +20,8 @@ NEXT RELEASE
 * Add the ``audio`` extra. ``SpeechRecognition`` is still installed by default,
   but **from 3.0 extracting text from** ``.wav``, ``.mp3`` **and** ``.ogg``
   **files will need** ``pip install "textract[audio]"`` (`#451`_)
+* If you freeze textract with cx_Freeze, add ``encodings`` to ``packages``,
+  because ``chardet`` 7.8 needs the CJK codecs at import
 
 .. TODO before release: move the entries below to the 3.0 section
 
