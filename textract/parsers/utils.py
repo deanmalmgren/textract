@@ -79,9 +79,12 @@ class Source:
         """Yield a real filesystem path for parsers that shell out to an
         external program. Uses the original file when there is one, otherwise
         spools the bytes to a temp file that is removed on exit
+
+        The path is always absolute, so that external programs read it as a
+        plain file name whatever characters it starts with
         """
         if self.filename is not None:
-            yield self.filename
+            yield self.filename.absolute()
             return
         suffix = self.extension or ""
         if suffix and not suffix.startswith("."):

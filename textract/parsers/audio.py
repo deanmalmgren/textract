@@ -7,9 +7,11 @@ from typing import Optional
 
 import speech_recognition as sr
 
-from textract.exceptions import UnknownMethod
+from textract.exceptions import ExtensionNotSupported, UnknownMethod
 
 from .utils import ShellParser
+
+_PLAYLIST_EXTENSIONS = {".m3u", ".pls"}
 
 _pocketsphinx = None
 _POCKETSPHINX_CODESIGN_ISSUE = False
@@ -130,6 +132,22 @@ class Parser(ShellParser):
         http://www.text2speech.org/,
         with American Male 2 for best results
         """
+        # playlists aren't audio files, even though sox accepts them
+        ext = os.path.splitext(filename)[1].lower()
+        if ext in _PLAYLIST_EXTENSIONS:
+            raise ExtensionNotSupported(ext)
+
         temp_filename = f"{self.temp_filename()}.wav"
-        self.run(["sox", "-G", "-c", "1", filename, temp_filename])
+        # the absolute path and --no-glob make sox open exactly this file
+        self.run(
+            [
+                "sox",
+                "-G",
+                "-c",
+                "1",
+                "--no-glob",
+                str(Path(filename).absolute()),
+                temp_filename,
+            ]
+        )
         return temp_filename

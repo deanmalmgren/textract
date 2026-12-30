@@ -5,6 +5,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from .image import Parser as TesseractParser
 from .utils import ShellParser
 
 
@@ -42,13 +43,7 @@ class Parser(ShellParser):
 
     def _run_tesseract(self, filename, **kwargs):
         """Run tesseract on a single image file."""
-        if "language" in kwargs:
-            args = ["tesseract", filename, "stdout", "-l", kwargs["language"]]
-        else:
-            args = ["tesseract", filename, "stdout"]
-
-        stdout, _ = self.run(args)
-        return stdout
+        return TesseractParser().extract(filename, **kwargs)
 
 
 __all__ = ["Parser"]
