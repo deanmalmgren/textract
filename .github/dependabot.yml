@@ -14,8 +14,12 @@ multi-ecosystem-groups:
       interval: "monthly"
 
 updates:
-  - package-ecosystem: "github-actions"
+  - package-ecosystem: "docker"
     directory: "/"
+    multi-ecosystem-group: "all-dependencies"
+    patterns: ['*']
+  - package-ecosystem: "github-actions"
+    directories: ["/", "/.github/actions/setup"]
     multi-ecosystem-group: "all-dependencies"
     patterns: ['*']
   - package-ecosystem: "uv"
