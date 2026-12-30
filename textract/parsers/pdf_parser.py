@@ -55,7 +55,8 @@ class Parser(ShellParser):
         # Force UTF-8 output because some OSes default to Latin-1, which
         # mangles non-Latin text (e.g. Czech diacritics, CJK)
         args = ["pdftotext", "-enc", PDFTOTEXT_ENC]
-        if "layout" in kwargs:
+        # --option passes strings, so "False" has to mean off
+        if str(kwargs.get("layout")).lower() not in {"none", "false", "0", "no", ""}:
             args.append("-layout")
         args += [filename, "-"]
         stdout, _ = self.run(args)

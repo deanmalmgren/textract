@@ -19,7 +19,9 @@ class AddToNamespaceAction(argparse.Action):
 
     def __call__(self, parser, namespace, values, option_string=None):
         assert isinstance(values, str)  # for pyright
-        key, val = values.strip().split("=")
+        key, separator, val = values.strip().partition("=")
+        if not separator:
+            parser.error(f'--option must look like KEYWORD=VALUE, not "{values}".')
         if hasattr(namespace, key):
             parser.error(
                 ('Duplicate specification of the key "%(key)s" with --option.')

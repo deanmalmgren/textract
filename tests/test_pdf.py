@@ -173,6 +173,14 @@ class PdfTestCase(base.ShellParserTestCase, unittest.TestCase):
         assert "안녕하세요" in text
 
     @pytest.mark.skipif(not _HAS_PDFTOTEXT, reason=_NO_PDFTOTEXT_REASON)
+    def test_layout_off_values(self):
+        """A false ``layout`` must match leaving it out."""
+        filename = self.raw_text_filename
+        default = textract.process(filename)
+        for value in (False, "False"):
+            with self.subTest(value=value):
+                assert textract.process(filename, layout=value) == default
+
     def test_pdftotext_ignores_input_encoding(self):
         """pdftotext output is always UTF-8, so a conflicting input_encoding
         must not corrupt it, and passing one warns that it's ignored.

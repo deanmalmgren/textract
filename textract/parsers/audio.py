@@ -7,7 +7,7 @@ from typing import Optional
 
 import speech_recognition as sr
 
-from textract.exceptions import UnknownMethod
+from textract.exceptions import TranscriptionError, UnknownMethod
 
 from .utils import ShellParser
 
@@ -114,8 +114,8 @@ class Parser(ShellParser):
                 speech = ""
             except sr.UnknownValueError:
                 speech = ""
-            except sr.RequestError:
-                speech = ""
+            except sr.RequestError as err:
+                raise TranscriptionError(str(err)) from err
 
             # add a newline, to make output cleaner
             speech += "\n"

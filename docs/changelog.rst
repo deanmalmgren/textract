@@ -10,6 +10,11 @@ NEXT RELEASE
 
 .. THANKS FOR CONTRIBUTING; ADD YOUR UNRELEASED CHANGES HERE!
 
+* Raise ``TranscriptionError`` when the speech recognition request fails,
+  instead of returning empty text
+* Fix ``layout=False`` turning PDF layout on, and ``--option`` crashing on a
+  value that contains ``=``
+
 2.1.0
 -------------------
 
