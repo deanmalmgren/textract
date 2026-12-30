@@ -52,7 +52,7 @@ file types by either mentioning them on the `issue tracker
 
 * ``.eml`` via python builtins
 
-* ``.epub`` via `ebooklib`_
+* ``.epub`` via `beautifulsoup4`_
 
 * ``.gif`` via `tesseract-ocr`_
 
@@ -62,7 +62,7 @@ file types by either mentioning them on the `issue tracker
 
 * ``.html`` and ``.htm`` via `beautifulsoup4`_
 
-* ``.mp3`` via `sox`_, `SpeechRecognition`_, and `pocketsphinx`_
+* ``.mp3`` via `sox`_ and `SpeechRecognition`_ (see note on audio below)
 
 * ``.msg`` via `msg-extractor`_
 
@@ -70,7 +70,7 @@ file types by either mentioning them on the `issue tracker
 
 * ``.ods`` via `odfpy <https://pypi.python.org/pypi/odfpy>`_
 
-* ``.ogg`` via `sox`_, `SpeechRecognition`_, and `pocketsphinx`_
+* ``.ogg`` via `sox`_ and `SpeechRecognition`_ (see note on audio below)
 
 * ``.pdf`` via `pdftotext`_ (default) or `pdfminer.six`_
 
@@ -80,22 +80,32 @@ file types by either mentioning them on the `issue tracker
 
 * ``.ps`` via `ps2ascii`_
 
+* ``.psv`` via python builtins
+
 * ``.rtf`` via `unrtf`_
 
-* ``.tiff`` and ``.tif`` via `tesseract-ocr`_
+* ``.tiff``, ``.tif`` and ``.tff`` via `tesseract-ocr`_
 
-* ``.txt`` via python builtins
+* ``.txt``, ``.log`` and files without an extension via python builtins
 
-* ``.wav`` via `SpeechRecognition`_ and `pocketsphinx`_
+* ``.wav`` via `SpeechRecognition`_ (see note on audio below)
 
-* ``.xlsx`` via `xlrd <https://pypi.python.org/pypi/xlrd>`_
+* ``.xlsx`` via `openpyxl <https://pypi.python.org/pypi/openpyxl>`_
 
 * ``.xls`` via `xlrd <https://pypi.python.org/pypi/xlrd>`_
+
+.. note::
+
+    By default, audio is transcribed by sending it to Google's web speech API.
+    To transcribe offline instead, install ``textract[pocketsphinx]`` and use
+    ``method="sphinx"`` (or ``--method sphinx``), which uses `pocketsphinx`_.
+
+To see the extensions supported by the version you have installed, run
+``textract --help`` and look for ``--extension``.
 
 .. this is a list of all the packages that textract uses for extraction
 .. _LibreOffice: https://www.libreoffice.org/
 .. _beautifulsoup4: http://beautiful-soup-4.readthedocs.org/en/latest/
-.. _ebooklib: https://github.com/aerkalov/ebooklib
 .. _msg-extractor: https://github.com/mattgwwalker/msg-extractor
 .. _pdfminer.six: https://github.com/goulu/pdfminer
 .. _pdftotext: http://poppler.freedesktop.org/

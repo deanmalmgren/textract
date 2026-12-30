@@ -10,7 +10,8 @@ textract
 
 Extract text from any document. No muss. No fuss.
 
-`Full documentation <http://textract.readthedocs.org>`__.
+`Full documentation <http://textract.readthedocs.org>`__ |
+`Supported file formats <https://textract.readthedocs.io/en/latest/#currently-supporting>`__
 
 |Build Status| |Version| |Downloads| |Test Coverage| |Documentation Status|
 |Updates| |Stars| |Forks|

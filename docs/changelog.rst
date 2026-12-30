@@ -10,6 +10,13 @@ NEXT RELEASE
 
 .. THANKS FOR CONTRIBUTING; ADD YOUR UNRELEASED CHANGES HERE!
 
+* Bring the list of supported file formats up to date and link to it from the
+  README, and fix the name of the ``output_encoding`` argument in the
+  documentation (`#519`_, `#626`_)
+* Warn that the ``encoding`` argument is ignored, and raise ``UnknownEncoding``
+  (a ``LookupError``) for an unknown ``input_encoding`` or ``output_encoding``
+  (`#519`_)
+
 2.1.0
 -------------------
 
@@ -435,3 +442,5 @@ NEXT RELEASE
 .. _#588: https://github.com/deanmalmgren/textract/pull/588
 .. _#596: https://github.com/deanmalmgren/textract/pull/596
 .. _#600: https://github.com/deanmalmgren/textract/pull/600
+.. _#519: https://github.com/deanmalmgren/textract/issues/519
+.. _#626: https://github.com/deanmalmgren/textract/issues/626

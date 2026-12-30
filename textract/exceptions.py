@@ -161,6 +161,18 @@ class ShellError(CommandLineError):
         return self.failed_message()
 
 
+class UnknownEncoding(CommandLineError, LookupError):
+    """Raised when an encoding argument doesn't name a codec Python knows."""
+
+    def __init__(self, argument: str, encoding: str) -> None:
+        """Initialize with the argument name and the unrecognized value."""
+        self.argument = argument
+        self.encoding = encoding
+
+    def __str__(self):
+        return self.render('Unknown %(argument)s "%(encoding)s".')
+
+
 class InvalidInputEncoding(CommandLineError):
     """Raised when ``input_encoding`` is a valid codec name but can't
     decode the file's bytes (i.e. the wrong codec was specified).

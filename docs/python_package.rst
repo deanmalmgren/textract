@@ -21,7 +21,7 @@ parsing a pdf like this::
 or to specify a particular output encoding::
 
     import textract
-    text = textract.process('path/to/file.extension', encoding='ascii')
+    text = textract.process('path/to/file.extension', output_encoding='ascii')
 
 By default, input encodings are inferred using `chardet
 <https://github.com/chardet/chardet>`_. You can override this and specify
