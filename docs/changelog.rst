@@ -10,6 +10,9 @@ NEXT RELEASE
 
 .. THANKS FOR CONTRIBUTING; ADD YOUR UNRELEASED CHANGES HERE!
 
+* Decode base64 and quoted-printable ``.eml`` contents, and extract text from
+  messages that only have HTML contents
+
 2.1.0
 -------------------
 
