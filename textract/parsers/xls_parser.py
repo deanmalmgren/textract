@@ -6,6 +6,8 @@ from .utils import BaseParser
 class Parser(BaseParser):
     """Extract text from legacy Excel files (.xls)."""
 
+    uses_input_encoding = False
+
     def extract(self, filename, **kwargs):
         workbook = xlrd.open_workbook(filename)
         sheets_name = workbook.sheet_names()

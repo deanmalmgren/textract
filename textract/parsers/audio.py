@@ -86,6 +86,9 @@ class Parser(ShellParser):
     with Rich (US English) for best results
     """
 
+    options = frozenset({"method"})
+    uses_input_encoding = False
+
     def extract(self, filename, method="", **kwargs):
         speech = ""
 

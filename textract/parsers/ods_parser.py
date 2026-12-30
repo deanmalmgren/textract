@@ -8,6 +8,8 @@ from .utils import BaseParser
 class Parser(BaseParser):
     """Extract text from OpenDocument Spreadsheet (.ods) files."""
 
+    uses_input_encoding = False
+
     def extract(self, filename, **kwargs):
         document = load(filename)
         output = "\n"

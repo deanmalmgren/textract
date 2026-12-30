@@ -76,6 +76,32 @@ class ExceptionTestCase(base.GenericUtilities, unittest.TestCase):
         with pytest.warns(UserWarning, match="use `output_encoding`"):
             textract.process(filename, encoding="ascii")
 
+    def test_ignored_arguments_warn(self):
+        """Arguments a parser never reads are reported."""
+        docs = Path(__file__).parent
+        cases = [
+            ("txt", {"langauge": "nor"}),
+            ("txt", {"method": "nonsense"}),
+            ("docx", {"input_encoding": "utf-16"}),
+            ("pdf", {"language": "nor"}),
+        ]
+        for ext, kwargs in cases:
+            filename = str(docs / ext / f"raw_text.{ext}")
+            (name,) = kwargs
+            with (
+                self.subTest(ext=ext, name=name),
+                pytest.warns(exceptions.TextractWarning, match=f"{name} is ignored"),
+            ):
+                textract.process(filename, **kwargs)
+
+    def test_accepted_arguments_do_not_warn(self):
+        """The CLI always passes ``method``, so a clean run must stay quiet."""
+        filename = str(Path(__file__).parent / "txt" / "raw_text.txt")
+        result = subprocess.run(
+            ["textract", filename], capture_output=True, check=True, text=True
+        )
+        assert result.stderr == ""
+
     def test_shell_parser_run(self):
         """Get a useful error message when a dependency is missing."""
         parser = utils.ShellParser()

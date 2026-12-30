@@ -8,6 +8,8 @@ from .utils import BaseParser
 class Parser(BaseParser):
     """Extract text from open document files."""
 
+    uses_input_encoding = False
+
     def extract(self, filename, **kwargs):
         # Inspiration from
         # https://github.com/odoo/odoo/blob/master/addons/document/odt2txt.py

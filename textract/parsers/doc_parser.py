@@ -35,6 +35,8 @@ class Parser(ShellParser):
     raised explaining how to install it or pre-convert the file.
     """
 
+    uses_input_encoding = False
+
     def extract(self, filename, **kwargs):
         soffice = _find_soffice()
         if soffice is None:

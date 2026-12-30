@@ -8,6 +8,8 @@ from .utils import BaseParser
 class Parser(BaseParser):
     """Extract text from epub"""
 
+    uses_input_encoding = False
+
     def extract(self, filename, **kwargs):
         book = zipfile.ZipFile(filename)
         result = ""

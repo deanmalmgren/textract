@@ -13,7 +13,7 @@ import sys
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
-from typing import BinaryIO
+from typing import BinaryIO, ClassVar
 
 import chardet
 
@@ -129,6 +129,19 @@ class BaseParser:
     that is used across all document Parsers. In particular, it has
     the responsibility of handling all unicode and byte-encoding.
     """
+
+    #: keyword arguments this parser reads, anything else gets a warning
+    options: ClassVar[frozenset[str]] = frozenset()
+    #: False when the parsing library returns text, leaving nothing to decode
+    uses_input_encoding: ClassVar[bool] = True
+
+    def accepted_options(self, method: str) -> frozenset[str]:
+        """Options read when extracting with ``method``."""
+        return self.options
+
+    def reads_input_encoding(self, method: str) -> bool:
+        """Whether ``input_encoding`` has any effect with ``method``."""
+        return self.uses_input_encoding
 
     def extract(self, filename, **kwargs) -> bytes | str:
         """This method must be overwritten by child classes to extract raw

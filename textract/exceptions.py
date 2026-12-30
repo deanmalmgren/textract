@@ -8,6 +8,10 @@ from pathlib import Path
 _NOT_INSTALLED_EXIT_CODE = 127
 
 
+class TextractWarning(UserWarning):
+    """An argument had no effect. Filter on this class to raise or silence."""
+
+
 # traceback from exceptions that inherit from this class are suppressed
 class CommandLineError(Exception):
     """The traceback of all CommandLineError's is suppressed when the
