@@ -22,6 +22,10 @@ NEXT RELEASE
 * Limit the padding of ``.html`` table columns and don't leave characters like
   ``&`` escaped in table cells
 * Extract nested ``.odt`` paragraphs once instead of once per level
+* Extract nested ``.html`` tables and nested ``.odt`` paragraphs once instead of
+  once per level, limit the padding of ``.html`` table columns and don't leave
+  characters like ``&`` escaped in table cells
+* Extract text that is directly in the ``<body>`` of ``.html`` files
 
 2.1.0
 -------------------

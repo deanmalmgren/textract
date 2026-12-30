@@ -183,6 +183,24 @@ class Parser(DecodedParser):
                 elem.unwrap()
         return soup
 
+    def _wrap_body_text(self, soup):
+        """Puts text that is directly in <body> in elements of its own, so that
+        it is extracted in order with the elements around it.
+        """
+        if soup.body is None:
+            return soup
+        wrapper = None
+        for node in list(soup.body.children):
+            # the exact type leaves out comments, scripts and stylesheets
+            if type(node) is not NavigableString:
+                wrapper = None
+                continue
+            if wrapper is None:
+                wrapper = soup.new_tag("div")
+                node.insert_before(wrapper)
+            wrapper.append(node.extract())
+        return soup
+
     def extract_from_text(self, text, **kwargs):
         soup = BeautifulSoup(text, "lxml")
 
@@ -190,7 +208,13 @@ class Parser(DecodedParser):
         soup = self._replace_tables(soup)
 
         # Join inline elements
+        if soup.body is not None:
+            for br in soup.body.find_all("br", recursive=False):
+                br.replace_with("\n")
         soup = self._join_inlines(soup)
+
+        # Keep text that isn't in any other element
+        soup = self._wrap_body_text(soup)
 
         # Make HTML
         html = ""
