@@ -13,6 +13,10 @@ NEXT RELEASE
 * Fix shell completion of the filename argument raising ``TypeError``
   (`#624`_ by `@q-quentin`_)
 * Update locked dependencies and pin all GitHub Actions to commit SHAs
+* **Drop support for Python 3.10, now requiring 3.11+**, because current
+  security releases of dependencies such as Pillow need it
+* Raise the minimum versions of ``Pillow`` (13.0.0), ``lxml`` (6.1.0) and
+  ``pdfminer.six`` (20251230) to exclude releases with known vulnerabilities
 
 2.1.0
 -------------------
