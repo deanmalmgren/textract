@@ -106,3 +106,6 @@ runs:
     - name: Install Project Dependencies
       run: make sync
       shell: bash
+      env:
+        # Windows otherwise picks the Python bundled with LibreOffice from PATH
+        UV_PYTHON_PREFERENCE: only-managed
