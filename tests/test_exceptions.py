@@ -12,7 +12,7 @@ from textract.exceptions import (
     MissingFileError,
     MissingModuleError,
 )
-from textract.parsers import exceptions, utils
+from textract.parsers import audio, exceptions, utils
 
 from . import base
 
@@ -94,6 +94,28 @@ class ExceptionTestCase(base.GenericUtilities, unittest.TestCase):
             assert exc_info.value.missing_module == "docx2txt"
         finally:
             Path(filename).unlink(missing_ok=True)
+
+    def test_missing_audio_extra(self):
+        """The error for audio files must name the extra to install."""
+        fixture = Path(__file__).parent / "wav" / "raw_text.wav"
+        with pytest.MonkeyPatch.context() as monkeypatch:
+            monkeypatch.setitem(sys.modules, "speech_recognition", None)
+            for module in ("audio", "wav_parser"):
+                monkeypatch.delitem(
+                    sys.modules, f"textract.parsers.{module}", raising=False
+                )
+            with pytest.raises(MissingModuleError) as exc_info:
+                textract.process(str(fixture))
+        assert 'pip install "textract[audio]"' in str(exc_info.value)
+
+    def test_missing_pocketsphinx_extra(self):
+        fixture = Path(__file__).parent / "wav" / "raw_text.wav"
+        with pytest.MonkeyPatch.context() as monkeypatch:
+            monkeypatch.setattr(audio, "_pocketsphinx", None)
+            monkeypatch.setattr(audio, "_POCKETSPHINX_CODESIGN_ISSUE", False)
+            with pytest.raises(MissingModuleError) as exc_info:
+                audio.Parser().extract(str(fixture), method="sphinx")
+        assert 'pip install "textract[pocketsphinx]"' in str(exc_info.value)
 
     def test_shell_parser_run_passes_startupinfo_on_windows(self):
         """On win32, run() must pass a STARTUPINFO that suppresses the console

@@ -7,7 +7,7 @@ from typing import Optional
 
 import speech_recognition as sr
 
-from textract.exceptions import UnknownMethod
+from textract.exceptions import MissingModuleError, UnknownMethod
 
 from .utils import ShellParser
 
@@ -64,7 +64,7 @@ def _sphinx_transcribe(audio: sr.AudioData) -> str:
     if _pocketsphinx is None:
         if _POCKETSPHINX_CODESIGN_ISSUE:
             raise RuntimeError(_CODESIGN_FIX_MSG)
-        raise UnknownMethod("sphinx")
+        raise MissingModuleError(ImportError(name="pocketsphinx"))
     raw_data = audio.get_raw_data(convert_rate=16000, convert_width=2)
     decoder = _pocketsphinx.Decoder(logfn=os.devnull)
     decoder.start_utt()

@@ -96,6 +96,25 @@ jobs:
           name: test-results-${{ matrix.os }}-py${{ matrix.python-version }}
           path: test-results.xml
 
+  core-install:
+    name: Install Without Extras
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          python-version: "3.14"
+      - name: Extract a document, and explain how to extract audio
+        run: |
+          uv venv /tmp/core
+          uv pip install --python /tmp/core .
+          /tmp/core/bin/textract tests/docx/raw_text.docx > /dev/null
+          if /tmp/core/bin/textract tests/wav/raw_text.wav 2> /tmp/stderr.txt; then
+            echo "Expected audio to need an extra"
+            exit 1
+          fi
+          grep -F 'pip install "textract[audio]"' /tmp/stderr.txt
+
   cx-freeze:
     name: cx_Freeze Smoke Test
     runs-on: ${{ matrix.os }}
@@ -133,7 +152,7 @@ jobs:
 
   release:
     name: Release and Publish
-    needs: [lint, test, cx-freeze, docker-build]
+    needs: [lint, test, core-install, cx-freeze, docker-build]
     if: github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags')
     runs-on: ubuntu-latest
     environment:

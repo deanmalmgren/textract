@@ -7,6 +7,12 @@ from pathlib import Path
 # Command not found exit code
 _NOT_INSTALLED_EXIT_CODE = 127
 
+# Modules that are only installed by one of textract's optional extras
+_MODULE_EXTRAS = {
+    "speech_recognition": "audio",
+    "pocketsphinx": "pocketsphinx",
+}
+
 
 # traceback from exceptions that inherit from this class are suppressed
 class CommandLineError(Exception):
@@ -202,6 +208,13 @@ class MissingModuleError(CommandLineError):
 
     def __str__(self):
         filetype_note = f" to extract text from {self.ext} files" if self.ext else ""
+        if extra := _MODULE_EXTRAS.get(self.missing_module or ""):
+            return (
+                f"Module {self.missing_module} is not installed on your system,\n"
+                f"but is required{filetype_note}. It is an optional\n"
+                "dependency of textract. Install it with:\n\n"
+                f'    pip install "textract[{extra}]"\n'
+            )
         return self.render(
             (
                 "Module %(missing_module)s is not installed on your system,\n"
