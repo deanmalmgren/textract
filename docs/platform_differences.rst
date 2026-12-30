@@ -35,6 +35,11 @@ behavior can't silently drift apart
      - Linux (CI)
      - Tesseract OCR output varies by version; Linux CI has different output
      - ``tests/test_pdf.py::PdfTestCase::test_method_python/test_method_cli``
+   * - Images and PDF (Homebrew tesseract)
+     - macOS
+     - Homebrew tesseract OCR output varies by version and differs from the fixtures
+     - ``tests/test_png.py``, ``tests/test_tiff.py``,
+       ``tests/test_pdf.py`` (tesseract)
    * - PostScript (.ps)
      - Windows
      - PS text layout may differ between gswin64c txtwrite and ps2ascii

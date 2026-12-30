@@ -59,6 +59,10 @@ _METHOD_CASES: list[tuple[str, str, str]] = [
             (not _HAS_PDFTOPPM, _NO_PDFTOPPM_REASON),
             (not _HAS_TESSERACT, _NO_TESSERACT_REASON),
             (_IS_LINUX, _LINUX_TESSERACT_REASON),
+            (
+                sys.platform == "darwin",
+                reason_for("Images and PDF (Homebrew tesseract)"),
+            ),
         ),
     ),
 ]

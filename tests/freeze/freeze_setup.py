@@ -12,7 +12,8 @@ setup(
             # dependencies (e.g. chardet) ship deeply nested submodules. Neither
             # is visible to cx_Freeze's static import scan, so they must be
             # listed explicitly to be bundled into the frozen build.
-            "packages": ["textract", "chardet"],
+            # chardet looks up CJK codecs at import, which only "encodings" bundles.
+            "packages": ["textract", "chardet", "encodings"],
         },
     },
     executables=[
