@@ -10,6 +10,10 @@ NEXT RELEASE
 
 .. THANKS FOR CONTRIBUTING; ADD YOUR UNRELEASED CHANGES HERE!
 
+* Extract all text from ``.epub`` files instead of only titles, paragraphs and
+  ``h1``-``h4`` headings, find chapters by their exact name and support
+  ``.htm`` and percent-encoded chapter names (`#455`_)
+
 2.1.0
 -------------------
 
@@ -435,3 +439,4 @@ NEXT RELEASE
 .. _#588: https://github.com/deanmalmgren/textract/pull/588
 .. _#596: https://github.com/deanmalmgren/textract/pull/596
 .. _#600: https://github.com/deanmalmgren/textract/pull/600
+.. _#455: https://github.com/deanmalmgren/textract/issues/455
