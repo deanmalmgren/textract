@@ -7,10 +7,18 @@ class Parser(BaseParser):
     """Extract text from Excel files (.xlsx)."""
 
     def extract(self, filename, **kwargs):
-        workbook = openpyxl.load_workbook(filename, data_only=True)
+        # Read-only mode only visits rows and cells that are in the file, not
+        # every cell in the area that the sheet claims to use
+        workbook = openpyxl.load_workbook(filename, data_only=True, read_only=True)
+        try:
+            return self._extract_worksheets(workbook)
+        finally:
+            workbook.close()
+
+    def _extract_worksheets(self, workbook):
         output = "\n"
-        for sheet_name in workbook.sheetnames:
-            worksheet = workbook[sheet_name]
+        for worksheet in workbook.worksheets:
+            worksheet.reset_dimensions()
 
             for row in worksheet.iter_rows(values_only=True):
                 non_empty_values = []

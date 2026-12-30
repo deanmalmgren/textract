@@ -14,6 +14,14 @@ NEXT RELEASE
   invalid ``colspan`` as 1 instead of raising ``ValueError``
 * Limit repeated spaces in ``.odt`` files to 65,535 per run, like LibreOffice,
   and to 1,000,000 per document
+* Add a ``timeout`` option for parsers that call external programs, which raises
+  the new ``ShellTimeoutError``. There is no limit by default
+* Only visit cells that are in the file when extracting ``.xlsx`` files
+* Treat ``.html`` tables that contain other tables as page layout, so their text
+  is extracted once instead of once per level and lists in them keep their lines
+* Limit the padding of ``.html`` table columns and don't leave characters like
+  ``&`` escaped in table cells
+* Extract nested ``.odt`` paragraphs once instead of once per level
 
 2.1.0
 -------------------

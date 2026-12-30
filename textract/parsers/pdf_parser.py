@@ -18,7 +18,9 @@ class Parser(ShellParser):
     (default) or the ``pdfminer`` method.
     """
 
-    def process_source(self, source, input_encoding, output_encoding="utf8", **kwargs):
+    def process_source(
+        self, source, input_encoding, output_encoding="utf8", timeout=None, **kwargs
+    ):
         method = kwargs.get("method", "")
         if input_encoding is not None and method in {"", "pdftotext"}:
             warnings.warn(
@@ -29,7 +31,9 @@ class Parser(ShellParser):
                 UserWarning,
                 stacklevel=2,
             )
-        return super().process_source(source, input_encoding, output_encoding, **kwargs)
+        return super().process_source(
+            source, input_encoding, output_encoding, timeout=timeout, **kwargs
+        )
 
     def extract(self, filename, method="", **kwargs):
         if method in {"", "pdftotext"}:
@@ -72,10 +76,12 @@ class Parser(ShellParser):
         contents = []
         try:
             stdout, _ = self.run(["pdftoppm", filename, base])
+            ocr = TesseractParser()
+            ocr.deadline = self.deadline
 
             for page in sorted(os.listdir(temp_dir)):
                 page_path = os.path.join(temp_dir, page)
-                page_content = TesseractParser().extract(page_path, **kwargs)
+                page_content = ocr.extract(page_path, **kwargs)
                 contents.append(page_content)
             return b"".join(contents)
         finally:

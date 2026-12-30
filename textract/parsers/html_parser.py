@@ -1,8 +1,13 @@
 import re
 
 from bs4 import BeautifulSoup
+from bs4.element import NavigableString, Tag
 
 from .utils import DecodedParser
+
+# Pad table columns, and cells that span several, to at most this many characters
+_MAX_COLUMN_WIDTH = 200
+_MAX_CELL_WIDTH = 1000
 
 
 class Parser(DecodedParser):
@@ -59,10 +64,11 @@ class Parser(DecodedParser):
 
     def _visible(self, element) -> bool:
         """Used to filter text elements that have invisible text on the page."""
-        return not (
-            element.name in self._disallowed_names
-            or re.match(r"<!--.*-->", str(element.extract()))
-        )
+        if element.name in self._disallowed_names:
+            return False
+        # so that its text isn't repeated in the elements around it
+        element.extract()
+        return True
 
     def _inline(self, element) -> bool:
         """Used to check whether given element can be treated as inline
@@ -88,66 +94,85 @@ class Parser(DecodedParser):
         except ValueError:
             return 1
 
-    def _parse_tables(self, soup):
-        """Returns array containing basic informations about tables for ASCII
-        replacement (look: _replace_tables()).
-        """
-        tables = []
-        for t in soup.find_all("table"):
-            t_dict = {"width": 0, "table": t, "trs": [], "col_width": {}}
-            trs = t.find_all("tr")
-            if len(trs) > 0:
-                for tr in trs:
-                    tr_dict = []
-                    tds = tr.find_all("th") + tr.find_all("td")
-                    if len(tds) > 0:
-                        for i, td in enumerate(tds):
-                            td_text = self._find_any_text(td)
-                            length = len(td_text)
-                            if i in t_dict["col_width"]:
-                                t_dict["col_width"][i] = max(
-                                    length, t_dict["col_width"][i]
-                                )
-                            else:
-                                t_dict["col_width"][i] = length
-                            tr_dict.append(
-                                {
-                                    "text": td_text,
-                                    "colspan": self._parse_colspan(td),
-                                }
-                            )
-                        t_dict["trs"].append(tr_dict)
-                for col in t_dict["col_width"]:
-                    t_dict["width"] += t_dict["col_width"][col]
-                tables.append(t_dict)
-        return tables
+    def _parse_table(self, table):
+        """Returns the rows of a table, each a list of ``(cell, text)``."""
+        rows = []
+        # The row and the cell texts that each element is in
+        places: dict[int, tuple] = {id(table): (None, None)}
+        for node in table.descendants:
+            row, texts = places[id(node.parent)]
+            if isinstance(node, Tag):
+                if texts is not None:
+                    pass  # part of the text of a cell
+                elif node.name == "tr":
+                    row = []
+                    rows.append(row)
+                elif node.name in {"td", "th"} and row is not None:
+                    texts = []
+                    row.append((node, texts))
+                places[id(node)] = (row, texts)
+            # the exact type leaves out comments, scripts and stylesheets
+            elif texts is not None and type(node) is NavigableString:
+                texts.append(str(node))
+        return [
+            # headers first
+            [
+                (cell, re.sub(r"\s", " ", "".join(texts)).strip())
+                for cell, texts in sorted(row, key=lambda item: item[0].name != "th")
+            ]
+            for row in rows
+            if row
+        ]
 
-    def _replace_tables(self, soup, v_separator=" | ", h_separator="-"):
-        """Replaces <table> elements with its ASCII equivalent."""
-        tables = self._parse_tables(soup)
+    def _format_table(self, rows, v_separator=" | ", h_separator="-"):
+        """Returns the ASCII equivalent of a table."""
         v_sep_len = len(v_separator)
         v_left_sep = v_separator.lstrip()
-        for t in tables:
-            html = ""
-            trs = t["trs"]
-            h_length = 1 + (v_sep_len * len(t["col_width"])) + t["width"]
-            head_foot = (h_separator * h_length) + "\n"
-            html += head_foot
-            for tr in trs:
-                html += v_left_sep
-                for i, td in enumerate(tr):
-                    text = td["text"]
-                    col_width = t["col_width"][i] + v_sep_len
-                    # a cell can't span past the last column
-                    span_end = min(i + td["colspan"], len(t["col_width"]))
-                    for j in range(i + 1, span_end):
-                        col_width += t["col_width"][j] + v_sep_len
-                    html += ("%" + str(col_width) + "s") % (text + v_separator)
-                html += "\n"
-            html += head_foot
+        col_width = [0] * max((len(row) for row in rows), default=0)
+        for row in rows:
+            for i, (_, text) in enumerate(row):
+                col_width[i] = max(col_width[i], min(len(text), _MAX_COLUMN_WIDTH))
+
+        # Where each column starts, followed by where the last one ends
+        starts = [0]
+        for width in col_width:
+            starts.append(starts[-1] + width + v_sep_len)
+
+        head_foot = (h_separator * (1 + starts[-1])) + "\n"
+        lines = [head_foot]
+        for row in rows:
+            line = v_left_sep
+            for i, (cell, text) in enumerate(row):
+                # a cell can't span past the last column
+                span_end = min(i + max(1, self._parse_colspan(cell)), len(col_width))
+                width = min(starts[span_end] - starts[i], _MAX_CELL_WIDTH)
+                line += (text + v_separator).rjust(width)
+            lines.append(line + "\n")
+        lines.append(head_foot)
+        return "".join(lines)
+
+    def _replace_tables(self, soup):
+        """Replaces <table> elements with its ASCII equivalent.
+
+        A table that contains other tables is only used for the layout of the
+        page, so its cells become ordinary blocks of text instead.
+        """
+        tables = soup.find_all("table")
+        layout_parts = set()
+        for table in tables:
+            # stop at the first part that an inner table already took care of
+            for part in table.parents:
+                if id(part) in layout_parts:
+                    break
+                layout_parts.add(id(part))
+        for table in tables:
+            # a table without any rows is left as it is
+            if id(table) in layout_parts or table.find("tr") is None:
+                continue
             new_table = soup.new_tag("div")
-            new_table.string = html
-            t["table"].replace_with(new_table)
+            new_table.string = self._format_table(self._parse_table(table))
+            # the space keeps the text before and after the table apart
+            table.replace_with(new_table, " ")
         return soup
 
     def _join_inlines(self, soup):

@@ -8,9 +8,11 @@ import contextlib
 import errno
 import io
 import os
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Iterator
 from pathlib import Path
 from typing import BinaryIO
@@ -207,12 +209,26 @@ class ShellParser(PathParser):
     """The :class:`.ShellParser` extends the :class:`.PathParser` to make
     it easy to run external programs from the command line with
     `Fabric <http://www.fabfile.org/>`_-like behavior.
+
+    Pass ``timeout`` to limit the total number of seconds that the external
+    programs may run for one document. There is no limit by default.
     """
+
+    # when to stop external programs, in terms of time.monotonic()
+    deadline: float | None = None
+
+    def process_source(
+        self, source, input_encoding, output_encoding="utf8", timeout=None, **kwargs
+    ):
+        if timeout is not None:
+            self.deadline = time.monotonic() + float(timeout)
+        return super().process_source(source, input_encoding, output_encoding, **kwargs)
 
     def run(self, args):
         """Run ``command`` and return the subsequent ``stdout`` and ``stderr``
         as a tuple. If the command is not successful, this raises a
-        :exc:`textract.exceptions.ShellError`.
+        :exc:`textract.exceptions.ShellError`, or a
+        :exc:`textract.exceptions.ShellTimeoutError` if it takes too long.
         """
 
         # run a subprocess and put the stdout and stderr on the pipe object
@@ -227,6 +243,8 @@ class ShellParser(PathParser):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 startupinfo=startupinfo,
+                # lets _kill() also stop any programs started by this one
+                start_new_session=self.deadline is not None,
             )
         except OSError as e:
             if e.errno == errno.ENOENT:
@@ -242,7 +260,17 @@ class ShellParser(PathParser):
 
         # pipe.wait() ends up hanging on large files. using
         # pipe.communicate appears to avoid this issue
-        stdout, stderr = pipe.communicate()
+        if self.deadline is None:
+            stdout, stderr = pipe.communicate()
+        else:
+            try:
+                remaining = max(0, self.deadline - time.monotonic())
+                stdout, stderr = pipe.communicate(timeout=remaining)
+            except BaseException as err:
+                self._kill(pipe)
+                if isinstance(err, subprocess.TimeoutExpired):
+                    raise exceptions.ShellTimeoutError(" ".join(args)) from None
+                raise
 
         # if pipe is busted, raise an error (unlike Fabric)
         if pipe.returncode != 0:
@@ -254,6 +282,20 @@ class ShellParser(PathParser):
             )
 
         return stdout, stderr
+
+    def _kill(self, pipe):
+        """Stop a program along with any programs that it started."""
+        if sys.platform == "win32":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(pipe.pid)],
+                capture_output=True,
+                check=False,
+            )
+        else:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(pipe.pid, signal.SIGKILL)
+        pipe.kill()
+        pipe.communicate()
 
     def temp_filename(self):
         """Return a unique tempfile name."""

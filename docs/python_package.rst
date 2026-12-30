@@ -114,6 +114,18 @@ Norwegian PDF using Tesseract OCR like this::
         language='nor',
     )
 
+Parsers that call an external program (``.doc``, ``.gif``, ``.jpg``, ``.mp3``,
+``.ogg``, ``.pdf``, ``.png``, ``.ps``, ``.rtf`` and ``.tiff``) also accept
+``timeout``, the number of seconds these programs may run in total for one
+document. There is no limit by default, so set one if you process documents that
+you don't trust. A :class:`textract.exceptions.ShellTimeoutError` is raised when
+the time is up::
+
+    text = textract.process('path/to/file.pdf', timeout=60)
+
+On the command line, use ``--option timeout=60``. Text extraction that happens
+in Python, like ``method='pdfminer'``, is not limited.
+
 
 A look under the hood
 ---------------------

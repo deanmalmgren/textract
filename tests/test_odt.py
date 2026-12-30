@@ -37,3 +37,10 @@ class OdtTestCase(base.BaseParserTestCase, unittest.TestCase):
         )
         assert text.startswith("A ") and text.endswith(" B")
         assert len(text) <= odt_parser._MAX_EXPANDED_SPACES + runs + 2
+
+    def test_nested_paragraphs_are_extracted_once(self):
+        text = self._extract(
+            "<text:h>head</text:h><text:p>a<text:p>b</text:p>c</text:p>"
+            "<text:list><text:p>d</text:p></text:list>"
+        )
+        assert text.split() == ["head", "a", "b", "c", "d"]
